@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>24 nuits, 24 chansons — Le calendrier de Claire</title>
+  <meta name="theme-color" content="#0c0a10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23120d14' stroke='%23c9a45c' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='14' fill='%23e8b4b8'/%3E%3Ccircle cx='50' cy='50' r='3' fill='%23120d14'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=Caveat:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="fog" aria-hidden="true"></div>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+
+  <div id="test-banner" class="test-banner hidden">
+    <span>MODE TEST — progression séparée</span>
+    <button data-test="fill">Remplir J1→J23</button>
+    <button data-test="finale">Voir le final</button>
+    <button data-test="reset">Tout effacer</button>
+    <button data-test="exit">Quitter le test</button>
+  </div>
+
+  <main id="app">
+
+    <!-- ============ CALENDRIER ============ -->
+    <section id="view-calendar" class="view">
+      <header class="hero">
+        <p class="eyebrow">Décembre <span id="year"></span> · pour <span id="player-name"></span></p>
+        <h1>24 nuits,<br><em>24 chansons</em></h1>
+        <p class="hero-sub">Chaque soir, une case s'ouvre. Écoute, devine, et ne dis rien à personne.</p>
+      </header>
+      <div id="doors" class="doors"></div>
+      <div id="finale-cta" class="finale-cta hidden">
+        <button class="btn btn-gold" id="go-finale">✦ Le grand final est prêt ✦</button>
+      </div>
+      <footer class="foot">
+        <button class="link" id="show-rules">Les règles</button>
+      </footer>
+    </section>
+
+    <!-- ============ JOUR ============ -->
+    <section id="view-day" class="view hidden">
+      <div class="day-top">
+        <button class="link back" id="back-to-cal">← Calendrier</button>
+        <div class="day-score" id="day-score"></div>
+      </div>
+      <h2 class="day-title"><span class="eyebrow">Nuit n°</span><span id="day-num"></span></h2>
+
+      <div class="player-card">
+        <div class="vinyl" id="vinyl"><div class="vinyl-label"><span>?</span></div></div>
+        <div class="player-side">
+          <button class="btn btn-play" id="play-btn" aria-label="Lecture">▶ Écouter</button>
+          <p class="player-status" id="player-status">Lance la musique, puis réponds.</p>
+          <button class="link small" id="rescue-btn">La musique ne se lance pas ?</button>
+        </div>
+      </div>
+      <div class="rescue hidden" id="rescue">
+        <div class="rescue-frame" id="rescue-frame"></div>
+        <div class="rescue-mask"><span>titre caché ✦ appuie sur ▶ à droite</span></div>
+      </div>
+
+      <ol class="steps" id="steps">
+        <li>Artiste</li><li>Titre</li><li>Paroles</li><li>Bonus</li>
+      </ol>
+
+      <div class="q-card" id="q-card"></div>
+    </section>
+
+    <!-- ============ FINAL ============ -->
+    <section id="view-finale" class="view hidden">
+      <div class="day-top">
+        <button class="link back" id="back-from-finale">← Calendrier</button>
+      </div>
+      <header class="hero small">
+        <p class="eyebrow">Le 24 décembre est arrivé</p>
+        <h1><em>Le grand final</em></h1>
+      </header>
+      <div class="total-card">
+        <p class="total-label">Ton score total</p>
+        <p class="total-score"><span id="total-score">0</span><small> / <span id="total-max">168</span></small></p>
+        <p class="total-verdict" id="total-verdict"></p>
+      </div>
+      <button class="btn btn-gold big" id="launch-remix">▶ Lancer le remix des 24 chansons</button>
+      <div class="recap-list" id="recap-list"></div>
+    </section>
+  </main>
+
+  <!-- ============ REMIX PLEIN ÉCRAN ============ -->
+  <div id="remix" class="remix hidden">
+    <canvas id="remix-canvas"></canvas>
+    <button class="remix-close" id="remix-close" aria-label="Fermer">✕</button>
+  </div>
+
+  <!-- ============ RÈGLES ============ -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3>Les règles du jeu</h3>
+      <ul>
+        <li>Chaque jour : <strong>4 questions</strong> sur la chanson mystère : l'artiste, le titre, les paroles à compléter et un bonus de culture musicale.</li>
+        <li>Artiste, titre et paroles valent <strong>2 points</strong> chacun. Le bonus vaut <strong>1 point</strong>.</li>
+        <li>Tu as <strong>8 essais</strong> par question.</li>
+        <li>Le bouton <strong>Indice</strong> coûte 1 point.</li>
+        <li><strong>Passer</strong> ne rapporte rien, mais te donne la réponse.</li>
+        <li>Pas besoin d'être parfaite : les majuscules, accents, tirets et apostrophes ne comptent pas, et une petite faute de frappe passe.</li>
+        <li>Tes points sont gardés jusqu'au 24 décembre… et là, surprise.</li>
+      </ul>
+      <button class="btn" id="close-modal">C'est parti</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Lecteur Spotify caché (piloté par le site) -->
+  <div id="spotify-hidden" class="spotify-hidden" aria-hidden="true"><div id="spotify-embed"></div></div>
+
+  <script src="answers.js"></script>
+  <script src="app.js"></script>
+  <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+</body>
+</html>
